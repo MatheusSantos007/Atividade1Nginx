@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  # Serviço da Aplicação Web (React + Nginx)
+  web:
+    build:
+      context: .
+      dockerfile: web.Dockerfile
+    container_name: react_nginx_app
+    ports:
+      - "8080:80" # Mapeia a porta 80 do container para a 8080 da sua máquina
+    networks:
+      - app-network # Adiciona a uma rede customizada
+
+  # Serviço de Teste de Carga (Apache Bench)
+  ab_tester:
+    build:
+      context: ./ab  # Aponta para a pasta 'ab'
+    container_name: ab_tester
+    depends_on:
+      - web          # Garante que o 'ab_tester' só inicie depois do 'web'
+    networks:
+      - app-network # Coloca na mesma rede para que possam se "ver"
+
+# Define a rede que os containers usarão
+networks:
+  app-network:
+    driver: bridge
